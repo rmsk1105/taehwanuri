@@ -595,6 +595,10 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
 .esg-fold[open] > summary{ margin-bottom:12px; }
 .esg-fold > p{ font-size:0.88rem; line-height:1.6; }
 #esgLog{ max-width:520px; }
+.esg-fold > summary{ flex-wrap:wrap !important; }
+.mission-peek{ order:1; flex-basis:100%; display:flex; gap:6px; align-items:center; overflow:hidden; font-size:0.76rem; font-weight:400; color:var(--ink-soft); }
+.mission-peek img{ width:44px; height:44px; border-radius:8px; object-fit:cover; flex:none; }
+.mission-peek:empty, .esg-fold[open] .mission-peek{ display:none; }
 .esg-sub{ margin-top:14px; }
 .esg-sub h3{ font-size:0.95rem; margin:0 0 8px; padding-top:14px; border-top:1px dashed var(--mist-line); }
 .esg-sub h3 small{ margin-left:6px; font-size:0.74rem; font-weight:400; color:var(--ink-soft); }
@@ -2171,7 +2175,7 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
   var missionListEl = document.getElementById('missionList');
   missionListEl.innerHTML = missions.map(function(m){
     return '<details class="mission esg-fold" id="mission-'+m.id+'">' +
-      '<summary class="mission-head"><span class="mission-title"><span class="mission-icon">'+m.icon+'</span><strong>'+m.title+'</strong></span><span class="tag">'+m.tag+'</span></summary>' +
+      '<summary class="mission-head"><span class="mission-title"><span class="mission-icon">'+m.icon+'</span><strong>'+m.title+'</strong></span><span class="tag">'+m.tag+'</span><span class="mission-peek" id="peek-'+m.id+'"></span></summary>' +
       '<p class="desc">'+m.desc+'</p>' +
       '<form class="mission-form" id="form-'+m.id+'">' +
         '<input type="text" class="mission-note" maxlength="300" aria-label="한 줄 남기기" placeholder="'+(m.needNote ? '(필수) ' : '(선택) ')+m.hint+'">' +
@@ -2201,6 +2205,11 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
         (p.photo_path ? '<img src="'+escapeHtml(photoUrl(p.photo_path))+'" alt="인증 사진" loading="lazy">' : '') +
         (p.note ? '<p>'+escapeHtml(p.note)+'</p>' : '') + '</div>';
     }).join('');
+    // 접힌 카드에 보이는 작은 사진 한 줄 (최근 것부터)
+    var photos = posts.filter(function(p){ return p.photo_path; });
+    document.getElementById('peek-'+id).innerHTML = photos.slice(0, 5).map(function(p){
+      return '<img src="'+escapeHtml(photoUrl(p.photo_path))+'" alt="" loading="lazy">';
+    }).join('') + (photos.length > 5 ? '<span>+' + (photos.length - 5) + '</span>' : '');
     document.getElementById('count-'+id).textContent = '인증 ' + posts.length + '건' + (posts.length > 8 ? ' (최근 8건 표시)' : '');
   }
   function refreshMissions(){
