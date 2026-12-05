@@ -581,8 +581,8 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
 }
 
 [hidden]{ display:none !important; }
-.course-carbon{ margin:12px 18px 0; padding:10px 12px; border-radius:10px; background:var(--mist); cursor:auto; }
-.course-carbon p{ margin:5px 0; }
+.course-carbon{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 18px 0; padding:8px 8px 8px 12px; border-radius:10px; background:var(--mist); font-size:0.8rem; color:var(--ink-soft); cursor:auto; }
+.course-carbon .btn{ flex:none; padding:5px 12px; font-size:0.78rem; }
 .carbon-method summary, .spot-transcript summary{ cursor:pointer; color:var(--river-deep); font-weight:700; }
 .esg-panel{ margin:0 0 16px; }
 .mission.esg-fold{ padding:14px 16px; margin:0 0 12px; }
@@ -858,13 +858,13 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
       <h2>태화강 러닝코스</h2>
       <p>코스 카드를 누르면 실제 태화강 국가정원 지도 위에서 경유지 흐름을 확인할 수 있습니다. <br>친환경 이동(E), 건강한 여가(S), 공식정보 기반 안내(G)를 코스별로 함께 표시했습니다.</p>
     </div>
-    <div class="info-banner">발표용 목업입니다. <br>거리·시간·경유지는 기존 러닝 자료를 기반으로 구성하고, 장소·시설 정보는 울산광역시 태화강 국가정원 공식 홈페이지를 우선 출처로 사용합니다.</div>
+    <div class="info-banner">거리·시간·경유지는 기존 러닝 자료를 기반으로 구성하고, 장소·시설 정보는 울산광역시 태화강 국가정원 공식 홈페이지를 우선 출처로 사용합니다.</div>
 
     <details class="info-banner carbon-method">
       <summary>ⓘ 예상 탄소감축량 산정기준</summary>
       <p>환경부·한국환경보전원의 2024년 안내서는 휘발유 자동차로 갈 거리 3 km를 매일 걷거나 자전거로 이동하면 연간 약 147 kgCO₂eq를 줄일 수 있다고 추정합니다.</p>
       <p>태화누리 환산 기준은 147 ÷ (3 × 365) ≈ 0.134 kgCO₂eq/km입니다. 코스 거리에 이 값을 곱하고 소수 둘째 자리까지 표시합니다.</p>
-      <p>같은 거리의 자동차 이동을 걷기 또는 러닝으로 대체했다고 가정한 예상값입니다. 실제 감축량은 기존 이동수단과 이용조건에 따라 달라질 수 있습니다.</p>
+      <p>코스 카드의 수치는 같은 거리의 자동차 이동을 걷기 또는 러닝으로 대체했다고 가정한 예상값입니다. 실제 감축량은 기존 이동수단과 이용조건에 따라 달라질 수 있습니다.</p>
       <a href="https://www.mcee.go.kr/home/file/readDownloadFile2.do?fileId=286620&amp;fileName=bd404254bfb9328f798265f29d8c877170c07f988a98c05a1a9b6b78a411fc1c&amp;fileSeq=1&amp;openYn=Y#page=44" target="_blank" rel="noopener noreferrer">탄소중립 생활 실천 안내서 84쪽 · 실천수칙 28</a>
     </details>
 
@@ -888,9 +888,6 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
       <p>여행 중 자연스럽게 실천한 경험이나 발견한 정보를 자유롭게 공유해보세요. <br>참여는 선택이며, 올린 내용은 다른 이용자에게 공개됩니다.</p>
     </div>
     <div class="info-banner">
-      <strong>E</strong> 태화강의 생태자원을 이해하고 자연을 존중하는 관광을 돕습니다.<br>
-      <strong>S</strong> 누구나 이해하기 쉬운 정보와 안전·편의 정보를 제공합니다.<br>
-      <strong>G</strong> 공식자료를 바탕으로 안내하고 개인정보와 콘텐츠 권리를 존중합니다.<br>
       <strong>실천 팁</strong> 쓰레기는 안전하게 줍고, 안내 표지에 따라 분리배출해요.
     </div>
     <div id="missionList"></div>
@@ -1986,10 +1983,8 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
         '<span class="course-level">'+c.level+'</span>' +
       '</div>' +
       '<div class="course-meta"><span>📏 '+c.dist+'</span><span>⏱ '+c.time+'</span><span>🏃 '+c.type+'</span></div>' +
-      '<div class="course-carbon"><strong>🌿 이동의 환경적 의미</strong>' +
-        '<p>같은 거리의 자동차 이동을 걷기·러닝으로 대체한 경우, 약 '+estimatedCarbon(parseFloat(c.dist))+'의 배출을 줄이는 효과로 추정할 수 있습니다.</p>' +
-        '<p class="hint">기존 이동수단과 이용조건에 따라 실제 효과는 달라질 수 있습니다.</p>' +
-        '<button type="button" class="btn" data-record-course="'+i+'">이 코스 이동 기록</button></div>' +
+      '<div class="course-carbon"><span>🌿 예상 탄소감축 약 <strong>'+estimatedCarbon(parseFloat(c.dist))+'</strong></span>' +
+        '<button type="button" class="btn" data-record-course="'+i+'">이동 기록</button></div>' +
       '<div class="course-esg">' + (c.esg||[]).map(function(x){return '<span>'+x+'</span>';}).join('') + '</div>' +
       '<div class="course-route">' + c.route.map(function(wp,idx){
         return '<span class="wp">'+(idx+1)+'. '+wp.n+'</span>' + (idx < c.route.length-1 ? '<span class="arrow">→</span>' : '');
@@ -2187,7 +2182,7 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
       '<div class="mission-gallery" id="gallery-'+m.id+'"></div>' +
       '<div class="mission-count" id="count-'+m.id+'"></div>' +
       '</details>';
-  }).join('') + '<p class="note">성과 확인 예시: 미션 참여 건수 · 저탄소 이동 기록 수 · 지역상생 후기 수 · 정보 오류·안전 제보 수</p>';
+  }).join('');
 
   var esgBox = document.getElementById('esgLogBox');
   var transitForm = document.getElementById('form-transit');
