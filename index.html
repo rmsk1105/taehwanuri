@@ -895,8 +895,8 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
     </div>
     <div id="missionList"></div>
     <div class="esg-sub" id="esgLogBox" hidden>
-      <h3 id="esgLogTitle" tabindex="-1">나의 이동 기록 <small>나만 보기</small></h3>
-      <p class="hint" id="esgLogHint">이동 기록은 이 브라우저에만 저장됩니다. 자동차로 이동할 거리를 걷기·러닝으로 대체한 경우에만 예상 탄소감축 정보를 함께 표시합니다.</p>
+      <h3 id="esgLogTitle" tabindex="-1">나의 이동 기록 <small>자랑하기 전엔 나만 보기</small></h3>
+      <p class="hint" id="esgLogHint">이동 기록은 이 브라우저에만 저장되고, "자랑하기"를 누른 기록만 공개됩니다. 자동차로 이동할 거리를 걷기·러닝으로 대체한 경우에만 예상 탄소감축 정보를 함께 표시합니다.</p>
       <p id="esgTotals" role="status"></p>
       <ul class="esg-records" id="esgRecords"></ul>
       <form id="esgLog" aria-describedby="esgLogHint">
@@ -2060,12 +2060,66 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
         del.className = 'esg-record-del';
         del.textContent = '삭제';
         del.addEventListener('click', function(){ deleteEsgRecord(record.date); });
+        var share = document.createElement('button');
+        share.type = 'button';
+        share.className = 'esg-record-del';
+        share.textContent = record.shared ? '자랑 완료' : '자랑하기';
+        share.disabled = !!record.shared;
+        share.addEventListener('click', function(){ shareEsgRecord(record, share); });
+        item.appendChild(share);
         item.appendChild(del);
         list.appendChild(item);
       });
     }catch(e){
       totals.textContent = '저장된 ESG 기록을 불러오지 못했어요.';
     }
+  }
+  // 자랑하기: 기록 한 건을 카드 그림으로 만들어 '저탄소 이동' 인증에 공개로 올린다.
+  function drawEsgCard(record){
+    var c = document.createElement('canvas');
+    c.width = 1080; c.height = 810;
+    var g = c.getContext('2d');
+    g.fillStyle = '#EAF6EE'; g.fillRect(0, 0, c.width, c.height);
+    g.textAlign = 'center';
+    function line(text, y, size, color){
+      g.fillStyle = color; g.font = 'bold ' + size + 'px sans-serif';
+      g.fillText(text, 540, y, 980);
+    }
+    line('태화누리 이동 기록', 150, 48, '#0F7466');
+    line(record.course, 290, 68, '#173F35');
+    line(record.mode + ' ' + record.km.toFixed(1) + ' km', 450, 120, '#173F35');
+    if(record.replacedCar) line('예상 탄소감축 ' + estimatedCarbon(record.km), 580, 50, '#0F7466');
+    line(new Date(record.date).toLocaleDateString('ko-KR') + (record.place ? ' · ' + record.place : ''), 710, 40, '#4F6B62');
+    return new Promise(function(resolve, reject){
+      c.toBlob(function(b){ b ? resolve(new File([b], 'record.png', { type:'image/png' })) : reject(new Error('카드 만들기 실패')); }, 'image/png');
+    });
+  }
+  function shareEsgRecord(record, button){
+    var summary = record.course + ' · ' + record.mode + ' ' + record.km.toFixed(1) + ' km';
+    if(!confirm('이 기록을 모두에게 공개할까요?\n' + summary + (record.place ? ' · ' + record.place : '') +
+      '\n올린 뒤에는 여기서 기록을 삭제해도 공개된 글은 남아요.')) return;
+    button.disabled = true;
+    esgStatus.textContent = '올리는 중이에요…';
+    drawEsgCard(record).then(uploadPhoto).then(function(photoPath){
+      return sbFetch('mission_posts', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', Prefer:'return=minimal' },
+        body:JSON.stringify({ mission_id:'transit', note:summary + ' 다녀왔어요!', photo_path:photoPath })
+      });
+    }).then(function(){
+      try{
+        var records = loadEsgRecords();
+        records.forEach(function(r){ if(r.date === record.date) r.shared = true; });
+        localStorage.setItem(ESG_LOG_KEY, JSON.stringify(records));
+      }catch(e){ console.error(e); }
+      renderEsgRecords();
+      esgStatus.textContent = '자랑했어요! 아래 방문 인증에서 볼 수 있어요.';
+      return refreshMissions();
+    }).catch(function(err){
+      console.error('기록 공유 실패', err);
+      button.disabled = false;
+      esgStatus.textContent = '올리지 못했어요. 잠시 후 다시 시도해주세요.';
+    });
   }
   function deleteEsgRecord(date){
     if(!confirm('이 이동 기록을 삭제할까요?')) return;
