@@ -581,6 +581,32 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
 }
 
 [hidden]{ display:none !important; }
+.course-carbon{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 18px 0; padding:8px 8px 8px 12px; border-radius:10px; background:var(--mist); font-size:0.8rem; color:var(--ink-soft); cursor:auto; }
+.course-carbon .btn{ flex:none; padding:5px 12px; font-size:0.78rem; }
+.carbon-method summary, .spot-transcript summary{ cursor:pointer; color:var(--river-deep); font-weight:700; }
+.esg-panel{ margin:0 0 16px; }
+.mission.esg-fold{ padding:14px 16px; margin:0 0 12px; }
+.esg-fold > summary{ cursor:pointer; list-style:none; flex-wrap:nowrap; }
+.esg-fold > summary::-webkit-details-marker{ display:none; }
+.esg-fold > summary .mission-title{ flex:1; min-width:0; }
+.esg-fold > summary .tag{ flex:none; font-size:0.8rem; white-space:nowrap; }
+.esg-fold > summary::after{ content:'▾'; flex:none; color:var(--ink-soft); transition:transform .15s ease; }
+.esg-fold[open] > summary::after{ transform:rotate(180deg); }
+.esg-fold[open] > summary{ margin-bottom:12px; }
+.esg-fold > p{ font-size:0.88rem; line-height:1.6; }
+#esgLog{ max-width:520px; }
+.esg-fold > summary{ flex-wrap:wrap !important; }
+.mission-peek{ order:1; flex-basis:100%; display:flex; gap:8px; align-items:center; overflow-x:auto; font-size:0.76rem; font-weight:400; color:var(--ink-soft); }
+.mission-peek img{ width:150px; height:100px; border-radius:12px; object-fit:cover; flex:none; }
+@media (max-width:760px){ .mission-peek img{ width:calc(50% - 4px); height:110px; } }
+.mission-peek:empty, .esg-fold[open] .mission-peek{ display:none; }
+.esg-sub{ margin-top:14px; }
+.esg-sub h3{ font-size:0.95rem; margin:0 0 8px; padding-top:14px; border-top:1px dashed var(--mist-line); }
+.esg-sub h3 small{ margin-left:6px; font-size:0.74rem; font-weight:400; color:var(--ink-soft); }
+.esg-sub h3:last-child{ margin:18px 0 0; }
+.esg-record-del{ margin-left:8px; border:0; background:none; padding:2px 4px; text-decoration:underline; cursor:pointer; color:var(--ink-soft); font:inherit; }
+.esg-records{ margin:12px 0; padding-left:1.2rem; }
+.esg-records li + li{ margin-top:8px; }
 </style>
 </head>
 <body>
@@ -751,7 +777,10 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
             <button type="button" class="btn" id="speakBtn" aria-pressed="false">🔊 한국어로 듣기</button>
             <button type="button" class="btn" id="speakEnBtn" aria-pressed="false" lang="en">🔊 Listen in English</button>
           </div>
-          <p id="spotDescEn" lang="en" hidden></p>
+          <details class="spot-transcript" id="spotTranscript" hidden>
+            <summary lang="en">Read the English guide</summary>
+            <p id="spotDescEn" lang="en"></p>
+          </details>
           <div class="source-box" id="spotSource"></div>
         </div>
       </div>
@@ -791,7 +820,7 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
     </div>
 
     <div class="safety-note">
-      📌 업로드 안전장치: JPG·PNG만 허용 · 5MB 제한 · 사진의 촬영일시·GPS 위치정보 자동 제거 · 관리자 숨김·삭제
+      JPG·PNG만 허용 · 5MB 제한 · 사진의 촬영일시·GPS 위치정보 자동 제거 · 관리자 숨김·삭제
     </div>
 
     <form class="form-box" id="registerForm">
@@ -812,7 +841,7 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
       </div>
       <label class="consent-row">
         <input type="checkbox" id="privacyConsent" required>
-        <span>사진에 타인의 얼굴, 차량번호판 등 개인정보가 포함되지 않았음을 확인합니다.</span>
+        <span>사진 속 타인의 얼굴·차량번호판과 촬영 위치 등 개인정보를 확인했고, 직접 촬영했거나 게시 권한이 있는 사진만 올립니다.</span>
       </label>
       <button type="submit" class="btn solid">등록하기</button>
       <p class="hint" id="registerStatus" role="status" style="margin-top:10px;"></p>
@@ -829,7 +858,15 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
       <h2>태화강 러닝코스</h2>
       <p>코스 카드를 누르면 실제 태화강 국가정원 지도 위에서 경유지 흐름을 확인할 수 있습니다. <br>친환경 이동(E), 건강한 여가(S), 공식정보 기반 안내(G)를 코스별로 함께 표시했습니다.</p>
     </div>
-    <div class="info-banner">발표용 목업입니다. <br>거리·시간·경유지는 기존 러닝 자료를 기반으로 구성하고, 장소·시설 정보는 울산광역시 태화강 국가정원 공식 홈페이지를 우선 출처로 사용합니다.</div>
+    <div class="info-banner">거리·시간·경유지는 기존 러닝 자료를 기반으로 구성하고, 장소·시설 정보는 울산광역시 태화강 국가정원 공식 홈페이지를 우선 출처로 사용합니다.</div>
+
+    <details class="info-banner carbon-method">
+      <summary>ⓘ 예상 탄소감축량 산정기준</summary>
+      <p>환경부·한국환경보전원의 2024년 안내서는 휘발유 자동차로 갈 거리 3 km를 매일 걷거나 자전거로 이동하면 연간 약 147 kgCO₂eq를 줄일 수 있다고 추정합니다.</p>
+      <p>태화누리 환산 기준은 147 ÷ (3 × 365) ≈ 0.134 kgCO₂eq/km입니다. 코스 거리에 이 값을 곱하고 소수 둘째 자리까지 표시합니다.</p>
+      <p>코스 카드의 수치는 같은 거리의 자동차 이동을 걷기 또는 러닝으로 대체했다고 가정한 예상값입니다. 실제 감축량은 기존 이동수단과 이용조건에 따라 달라질 수 있습니다.</p>
+      <a href="https://www.mcee.go.kr/home/file/readDownloadFile2.do?fileId=286620&amp;fileName=bd404254bfb9328f798265f29d8c877170c07f988a98c05a1a9b6b78a411fc1c&amp;fileSeq=1&amp;openYn=Y#page=44" target="_blank" rel="noopener noreferrer">탄소중립 생활 실천 안내서 84쪽 · 실천수칙 28</a>
+    </details>
 
     <div class="course-list" id="courseList"></div>
 
@@ -847,10 +884,40 @@ img{ -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; -webk
   <section id="tab-esg" hidden>
     <div class="section-head">
       <span class="eyebrow">함께해요 ESG 실천</span>
-      <h2>작은 실천, 함께 인증해요</h2>
-      <p>미션을 확인하고 사진이나 한 줄로 인증해 보세요. <br>올린 내용은 모두에게 공개돼요.</p>
+      <h2>여행하며 경험을 나눠보세요</h2>
+      <p>여행 중 자연스럽게 실천한 경험이나 발견한 정보를 자유롭게 공유해보세요. <br>참여는 선택이며, 올린 내용은 다른 이용자에게 공개됩니다.</p>
+    </div>
+    <div class="info-banner">
+      <strong>실천 팁</strong> 쓰레기는 안전하게 줍고, 안내 표지에 따라 분리배출해요.
     </div>
     <div id="missionList"></div>
+    <div class="esg-sub" id="esgLogBox" hidden>
+      <h3 id="esgLogTitle" tabindex="-1">나의 이동 기록 <small>자랑하기 전엔 나만 보기</small></h3>
+      <p class="hint" id="esgLogHint">이동 기록은 이 브라우저에만 저장되고, "자랑하기"를 누른 기록만 공개됩니다. 자동차로 이동할 거리를 걷기·러닝으로 대체한 경우에만 예상 탄소감축 정보를 함께 표시합니다.</p>
+      <p id="esgTotals" role="status"></p>
+      <ul class="esg-records" id="esgRecords"></ul>
+      <form id="esgLog" aria-describedby="esgLogHint">
+        <div class="field">
+          <label for="esgCourse">이용한 코스</label>
+          <select id="esgCourse" required><option value="">코스를 선택하세요</option></select>
+        </div>
+        <div class="field">
+          <label for="esgMode">이동방식</label>
+          <select id="esgMode"><option>걷기</option><option>러닝</option></select>
+        </div>
+        <div class="field">
+          <label for="esgPlace">방문장소 (선택)</label>
+          <select id="esgPlace"><option value="">방문장소를 선택하세요</option></select>
+        </div>
+        <label class="consent-row">
+          <input type="checkbox" id="esgReplacedCar">
+          <span>자동차로 갈 거리를 이 코스의 걷기·러닝으로 대체했어요.</span>
+        </label>
+        <button type="submit" class="btn solid">이동 기록 저장</button>
+        <p class="hint" id="esgLogStatus" role="status"></p>
+      </form>
+    <h3>방문 인증 올리기 <small>모두에게 공개</small></h3>
+    </div>
   </section>
 
 </main>
@@ -1133,6 +1200,11 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
     spotCard.classList.add('open');
     currentSpotKey = key;
     stopSpeak();
+    var transcript = document.getElementById('spotTranscript');
+    var en = SPOT_EN[key];
+    transcript.hidden = !en;
+    transcript.open = false;
+    spotDescEn.textContent = en ? en[0] + (en[1] ? ' — ' + en[1] : '') : '';
   }
 
   pins.forEach(function(pin){
@@ -1193,7 +1265,7 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
     speakRun++;
     if(window.speechSynthesis){ window.speechSynthesis.cancel(); }
     resetSpeakButtons();
-    spotDescEn.hidden = true;
+
   }
   function speak(code){
     var conf = SPEAK[code];
@@ -1204,7 +1276,7 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
     if(!s) return;
     var en = SPOT_EN[currentSpotKey] || ['', ''];
     var text = code === 'en' ? en[0] + '. ' + en[1] : s.title + '. ' + (s.desc || '');
-    if(code === 'en'){ spotDescEn.textContent = en[0] + (en[1] ? ' — ' + en[1] : ''); spotDescEn.hidden = false; }
+    if(code === 'en') document.getElementById('spotTranscript').open = true;
     // 긴 글은 중간에 끊기는 브라우저가 있어 문장 단위로 나눠 읽는다
     var parts = text.split(/(?<=[.!?])\s+|\n+/).filter(function(t){ return t.replace(/[.\s]/g, ''); });
     var voices = window.speechSynthesis.getVoices();
@@ -1899,6 +1971,10 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
     { title:'태화강 풍경 맛집 10km', subtitle:'태화강 풍경을 넓게 경험하는 코스', color:'#3D6DC0', dist:'10km', time:'약 60분', level:'난이도 상', type:'러닝 · 조망',
       route:[{"n": "은하수다리", "p": [1821, 952], "ld": "l"}, {"n": "삼호교 횡단", "p": [285, 220]}, {"n": "태화강 안내센터", "p": [1994, 901]}, {"n": "십리대숲", "p": [3003, 1194]}, {"n": "십리대밭교", "p": [3263, 849]}, {"n": "태화루·주차장", "p": [3771, 292]}], esg:['E 장거리 저탄소 이동','S 조망·건강','G 공식시설정보'] }
   ];
+  var CARBON_KG_PER_KM = 0.134;
+  function estimatedCarbon(km){
+    return (km * CARBON_KG_PER_KM).toFixed(2) + ' kgCO₂eq';
+  }
   document.getElementById('courseList').innerHTML = runningCourses.map(function(c, i){
     return '<div class="course-card" style="--course-color:'+c.color+'" data-i="'+i+'">' +
       '<div class="course-head">' +
@@ -1907,6 +1983,8 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
         '<span class="course-level">'+c.level+'</span>' +
       '</div>' +
       '<div class="course-meta"><span>📏 '+c.dist+'</span><span>⏱ '+c.time+'</span><span>🏃 '+c.type+'</span></div>' +
+      '<div class="course-carbon"><span>🌿 예상 탄소감축 약 <strong>'+estimatedCarbon(parseFloat(c.dist))+'</strong></span>' +
+        '<button type="button" class="btn" data-record-course="'+i+'">이동 기록</button></div>' +
       '<div class="course-esg">' + (c.esg||[]).map(function(x){return '<span>'+x+'</span>';}).join('') + '</div>' +
       '<div class="course-route">' + c.route.map(function(wp,idx){
         return '<span class="wp">'+(idx+1)+'. '+wp.n+'</span>' + (idx < c.route.length-1 ? '<span class="arrow">→</span>' : '');
@@ -1917,9 +1995,164 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
     '</div>';
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('.course-card'), function(card){
-    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    card.addEventListener('click', function(e){
+      if(!e.target.closest('.course-carbon')) card.classList.toggle('open');
+    });
   });
 
+
+  // ---------- 개인 ESG 이동 기록 (이 브라우저에 저장) ----------
+  var ESG_LOG_KEY = 'taehwanuri_esg_log';
+  var esgForm = document.getElementById('esgLog');
+  var esgCourse = document.getElementById('esgCourse');
+  var esgPlace = document.getElementById('esgPlace');
+  var esgStatus = document.getElementById('esgLogStatus');
+  runningCourses.forEach(function(c, i){
+    esgCourse.add(new Option(c.title + ' · ' + c.dist, i));
+  });
+  function updateEsgPlaces(){
+    esgPlace.length = 1;
+    var course = runningCourses[esgCourse.value];
+    if(course) course.route.forEach(function(stop){ esgPlace.add(new Option(stop.n)); });
+  }
+  esgCourse.addEventListener('change', updateEsgPlaces);
+  document.getElementById('courseList').addEventListener('click', function(e){
+    var button = e.target.closest('[data-record-course]');
+    if(!button) return;
+    esgCourse.value = button.dataset.recordCourse;
+    updateEsgPlaces();
+    document.querySelector('[data-tab="esg"]').click();
+    document.getElementById('mission-transit').open = true;
+    document.getElementById('esgLogTitle').focus();
+    document.getElementById('esgLogTitle').scrollIntoView({block:'center'});
+  });
+  function loadEsgRecords(){
+    var records = JSON.parse(localStorage.getItem(ESG_LOG_KEY) || '[]');
+    if(!Array.isArray(records)) throw new Error('ESG 기록 형식 오류');
+    return records;
+  }
+  function renderEsgRecords(){
+    var totals = document.getElementById('esgTotals');
+    var list = document.getElementById('esgRecords');
+    list.replaceChildren();
+    try{
+      var records = loadEsgRecords();
+      var km = 0, replacedKm = 0;
+      records.forEach(function(record){
+        km += record.km;
+        if(record.replacedCar) replacedKm += record.km;
+      });
+      totals.textContent = '기록한 이동거리 ' + km.toFixed(1) + ' km · 자동차 이동 대체 시 예상 배출감축 효과 ' +
+        estimatedCarbon(replacedKm) + ' · 이동기록 ' + records.length + '건';
+      records.slice(-5).reverse().forEach(function(record){
+        var item = document.createElement('li');
+        item.textContent = new Date(record.date).toLocaleDateString('ko-KR') + ' · ' + record.course +
+          ' · ' + record.mode + ' ' + record.km.toFixed(1) + ' km' +
+          (record.place ? ' · 방문장소 ' + record.place : '') +
+          (record.replacedCar ? ' · 예상 탄소감축량 ' + estimatedCarbon(record.km) : '');
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'esg-record-del';
+        del.textContent = '삭제';
+        del.addEventListener('click', function(){ deleteEsgRecord(record.date); });
+        var share = document.createElement('button');
+        share.type = 'button';
+        share.className = 'esg-record-del';
+        share.textContent = record.shared ? '자랑 완료' : '자랑하기';
+        share.disabled = !!record.shared;
+        share.addEventListener('click', function(){ shareEsgRecord(record, share); });
+        item.appendChild(share);
+        item.appendChild(del);
+        list.appendChild(item);
+      });
+    }catch(e){
+      totals.textContent = '저장된 ESG 기록을 불러오지 못했어요.';
+    }
+  }
+  // 자랑하기: 기록 한 건을 카드 그림으로 만들어 '저탄소 이동' 인증에 공개로 올린다.
+  function drawEsgCard(record){
+    var c = document.createElement('canvas');
+    c.width = 1080; c.height = 810;
+    var g = c.getContext('2d');
+    g.fillStyle = '#EAF6EE'; g.fillRect(0, 0, c.width, c.height);
+    g.textAlign = 'center';
+    function line(text, y, size, color){
+      g.fillStyle = color; g.font = 'bold ' + size + 'px sans-serif';
+      g.fillText(text, 540, y, 980);
+    }
+    line('태화누리 이동 기록', 150, 48, '#0F7466');
+    line(record.course, 290, 68, '#173F35');
+    line(record.mode + ' ' + record.km.toFixed(1) + ' km', 450, 120, '#173F35');
+    if(record.replacedCar) line('예상 탄소감축 ' + estimatedCarbon(record.km), 580, 50, '#0F7466');
+    line(new Date(record.date).toLocaleDateString('ko-KR') + (record.place ? ' · ' + record.place : ''), 710, 40, '#4F6B62');
+    return new Promise(function(resolve, reject){
+      c.toBlob(function(b){ b ? resolve(new File([b], 'record.png', { type:'image/png' })) : reject(new Error('카드 만들기 실패')); }, 'image/png');
+    });
+  }
+  function shareEsgRecord(record, button){
+    var summary = record.course + ' · ' + record.mode + ' ' + record.km.toFixed(1) + ' km';
+    if(!confirm('이 기록을 모두에게 공개할까요?\n' + summary + (record.place ? ' · ' + record.place : '') +
+      '\n올린 뒤에는 여기서 기록을 삭제해도 공개된 글은 남아요.')) return;
+    button.disabled = true;
+    esgStatus.textContent = '올리는 중이에요…';
+    drawEsgCard(record).then(uploadPhoto).then(function(photoPath){
+      return sbFetch('mission_posts', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', Prefer:'return=minimal' },
+        body:JSON.stringify({ mission_id:'transit', note:summary + ' 다녀왔어요!', photo_path:photoPath })
+      });
+    }).then(function(){
+      try{
+        var records = loadEsgRecords();
+        records.forEach(function(r){ if(r.date === record.date) r.shared = true; });
+        localStorage.setItem(ESG_LOG_KEY, JSON.stringify(records));
+      }catch(e){ console.error(e); }
+      renderEsgRecords();
+      esgStatus.textContent = '자랑했어요! 아래 방문 인증에서 볼 수 있어요.';
+      return refreshMissions();
+    }).catch(function(err){
+      console.error('기록 공유 실패', err);
+      button.disabled = false;
+      esgStatus.textContent = '올리지 못했어요. 잠시 후 다시 시도해주세요.';
+    });
+  }
+  function deleteEsgRecord(date){
+    if(!confirm('이 이동 기록을 삭제할까요?')) return;
+    try{
+      var records = loadEsgRecords().filter(function(r){ return r.date !== date; });
+      localStorage.setItem(ESG_LOG_KEY, JSON.stringify(records));
+    }catch(e){
+      esgStatus.textContent = '기록을 삭제하지 못했어요.';
+      return;
+    }
+    renderEsgRecords();
+    esgStatus.textContent = '이동 기록을 삭제했어요.';
+  }
+  esgForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var course = runningCourses[esgCourse.value];
+    if(!course) return;
+    try{
+      var records = loadEsgRecords();
+      records.push({
+        course:course.title, km:parseFloat(course.dist), date:Date.now(),
+        mode:document.getElementById('esgMode').value, place:esgPlace.value,
+        replacedCar:document.getElementById('esgReplacedCar').checked
+      });
+      localStorage.setItem(ESG_LOG_KEY, JSON.stringify(records));
+    }catch(e){
+      esgStatus.textContent = '이 브라우저에 기록을 저장하지 못했어요.';
+      return;
+    }
+    esgForm.reset();
+    updateEsgPlaces();
+    renderEsgRecords();
+    esgStatus.textContent = '이동 기록을 저장했어요.';
+  });
+  window.addEventListener('storage', function(e){
+    if(e.key === ESG_LOG_KEY || e.key === null) renderEsgRecords();
+  });
+  renderEsgRecords();
 
   // ---------- ESG missions (Supabase) ----------
   // needNote: true 면 한 줄 필수·사진 선택, 아니면 사진 필수·한 줄 선택 (DB 정책과 같은 규칙)
@@ -1932,8 +2165,8 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
   var missionData = {};
   var missionListEl = document.getElementById('missionList');
   missionListEl.innerHTML = missions.map(function(m){
-    return '<div class="mission" id="mission-'+m.id+'">' +
-      '<div class="mission-head"><div class="mission-title"><span class="mission-icon">'+m.icon+'</span><strong>'+m.title+'</strong><span class="tag">'+m.tag+'</span></div></div>' +
+    return '<details class="mission esg-fold" id="mission-'+m.id+'">' +
+      '<summary class="mission-head"><span class="mission-title"><span class="mission-icon">'+m.icon+'</span><strong>'+m.title+'</strong></span><span class="tag">'+m.tag+'</span><span class="mission-peek" id="peek-'+m.id+'"></span></summary>' +
       '<p class="desc">'+m.desc+'</p>' +
       '<form class="mission-form" id="form-'+m.id+'">' +
         '<input type="text" class="mission-note" maxlength="300" aria-label="한 줄 남기기" placeholder="'+(m.needNote ? '(필수) ' : '(선택) ')+m.hint+'">' +
@@ -1943,12 +2176,18 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
           '<span class="hint" id="file-'+m.id+'"></span>' +
           '<button type="submit" class="btn solid">인증하기</button>' +
         '</div>' +
+        '<p class="hint">사진 속 타인의 얼굴·차량번호판과 촬영 위치 등 개인정보를 확인해 주세요. 직접 촬영했거나 게시 권한이 있는 사진만 올려주세요.</p>' +
         '<p class="hint" id="status-'+m.id+'" role="status"></p>' +
       '</form>' +
       '<div class="mission-gallery" id="gallery-'+m.id+'"></div>' +
       '<div class="mission-count" id="count-'+m.id+'"></div>' +
-      '</div>';
-  }).join('') + '<p class="note">성과 확인 예시: 미션 참여 건수 · 저탄소 이동 기록 수 · 지역상생 후기 수 · 정보 오류·안전 제보 수</p>';
+      '</details>';
+  }).join('');
+
+  var esgBox = document.getElementById('esgLogBox');
+  var transitForm = document.getElementById('form-transit');
+  transitForm.parentNode.insertBefore(esgBox, transitForm);
+  esgBox.hidden = false;
 
   function renderMission(id){
     var posts = missionData[id] || [];
@@ -1957,6 +2196,11 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
         (p.photo_path ? '<img src="'+escapeHtml(photoUrl(p.photo_path))+'" alt="인증 사진" loading="lazy">' : '') +
         (p.note ? '<p>'+escapeHtml(p.note)+'</p>' : '') + '</div>';
     }).join('');
+    // 접힌 카드에 보이는 작은 사진 한 줄 (최근 것부터)
+    var photos = posts.filter(function(p){ return p.photo_path; });
+    document.getElementById('peek-'+id).innerHTML = photos.slice(0, 5).map(function(p){
+      return '<img src="'+escapeHtml(photoUrl(p.photo_path))+'" alt="" loading="lazy">';
+    }).join('') + (photos.length > 5 ? '<span>+' + (photos.length - 5) + '</span>' : '');
     document.getElementById('count-'+id).textContent = '인증 ' + posts.length + '건' + (posts.length > 8 ? ' (최근 8건 표시)' : '');
   }
   function refreshMissions(){
@@ -1992,7 +2236,7 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
       var file = input.files[0];
       if(m.needNote && !note){ statusEl.textContent = '한 줄을 적어주세요.'; return; }
       if(!m.needNote && !file){ statusEl.textContent = '인증 사진을 선택해주세요.'; return; }
-      if(!confirm('올린 글과 사진은 모두에게 공개돼요.\n타인의 얼굴·차량번호판·연락처 등 개인정보가 없나요?')) return;
+      if(!confirm('올린 글과 사진은 모두에게 공개돼요.\n사진 속 개인정보와 촬영 위치를 확인하고 사진 게시 권한을 확인했나요?')) return;
       button.disabled = true;
       statusEl.textContent = '올리는 중이에요…';
       (file ? uploadPhoto(file) : Promise.resolve(null)).then(function(photoPath){
