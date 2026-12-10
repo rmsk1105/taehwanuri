@@ -1211,7 +1211,8 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
     pin.addEventListener('click', function(){ openSpot(pin.dataset.spot, pin); nudgePin(pin); });
   });
 
-  // ---------- 음성 안내 (한국어·영어, 브라우저 음성 합성) ----------
+  // ---------- 음성 안내 (한국어·영어, 저장한 mp3, 실패하면 브라우저 음성 합성) ----------
+  // 장소 설명(spots·SPOT_EN)을 고치면 voice/{코드}_ko|en.mp3 도 다시 만들어야 한다
   // 영어 문구는 위 한국어 설명을 번역한 것. 설명이 없는 장소는 이름만 읽는다.
   var SPOT_EN = {
     g1:['Purple Garden', 'A forest garden where the purple of lilyturf and the green of pine trees create a mysterious contrast.'],
@@ -1261,15 +1262,16 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
     speakingLang = null;
     Object.keys(SPEAK).forEach(function(k){ SPEAK[k].btn.setAttribute('aria-pressed','false'); SPEAK[k].btn.textContent = SPEAK[k].label; });
   }
+  var speakAudio = null;
   function stopSpeak(){
     speakRun++;
+    if(speakAudio){ speakAudio.pause(); speakAudio = null; }
     if(window.speechSynthesis){ window.speechSynthesis.cancel(); }
     resetSpeakButtons();
 
   }
   function speak(code){
     var conf = SPEAK[code];
-    if(!('speechSynthesis' in window)){ conf.btn.textContent = '이 브라우저는 음성 재생을 지원하지 않아요'; return; }
     if(speakingLang === code){ stopSpeak(); return; }
     stopSpeak();
     var s = spots[currentSpotKey];
@@ -1277,14 +1279,28 @@ e1:'457510', r3:'442021', v3:'51177', r4:'440690', e2:'448702', e5:'445177', g6:
     var en = SPOT_EN[currentSpotKey] || ['', ''];
     var text = code === 'en' ? en[0] + '. ' + en[1] : s.title + '. ' + (s.desc || '');
     if(code === 'en') document.getElementById('spotTranscript').open = true;
-    // 긴 글은 중간에 끊기는 브라우저가 있어 문장 단위로 나눠 읽는다
-    var parts = text.split(/(?<=[.!?])\s+|\n+/).filter(function(t){ return t.replace(/[.\s]/g, ''); });
-    var voices = window.speechSynthesis.getVoices();
-    var voice = voices.filter(function(v){ return v.lang.replace('_','-').indexOf(conf.lang) === 0; })[0];
     var run = speakRun;
     speakingLang = code;
     conf.btn.setAttribute('aria-pressed','true');
     conf.btn.textContent = conf.playing;
+    var fellBack = false;
+    function fallback(){
+      if(fellBack || run !== speakRun) return;
+      fellBack = true; speakAudio = null;
+      speakWithBrowser(text, conf, run);
+    }
+    speakAudio = new Audio('voice/' + currentSpotKey + '_' + code + '.mp3');
+    speakAudio.onended = function(){ if(run === speakRun) resetSpeakButtons(); };
+    speakAudio.onerror = fallback;
+    var played = speakAudio.play();
+    if(played) played.catch(fallback);
+  }
+  function speakWithBrowser(text, conf, run){
+    if(!('speechSynthesis' in window)){ resetSpeakButtons(); conf.btn.textContent = '이 브라우저는 음성 재생을 지원하지 않아요'; return; }
+    // 긴 글은 중간에 끊기는 브라우저가 있어 문장 단위로 나눠 읽는다
+    var parts = text.split(/(?<=[.!?])\s+|\n+/).filter(function(t){ return t.replace(/[.\s]/g, ''); });
+    var voices = window.speechSynthesis.getVoices();
+    var voice = voices.filter(function(v){ return v.lang.replace('_','-').indexOf(conf.lang) === 0; })[0];
     parts.forEach(function(part, i){
       var u = new SpeechSynthesisUtterance(part);
       u.lang = conf.lang;
